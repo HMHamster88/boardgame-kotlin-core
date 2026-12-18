@@ -14,6 +14,7 @@ export interface PlayerGameInstanceSettings {
 
 export interface GameFrontService {
     type: string
+    readonly gameIconComponent: Component
     readonly settingsComponent: Component
     readonly gameViewComponent: Component
     readonly playerComponent: Component | undefined

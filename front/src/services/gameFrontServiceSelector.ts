@@ -6,12 +6,25 @@ const boardgameWebCommon = await import('boardgame-web-common')
 const oruga = await import('@oruga-ui/oruga-next')
 
 const gameServices = new Map<string, GameFrontService>()
+const pendingServices = new Map<string, Promise<GameFrontService>>()
 
-export async function getGameService(type: GameType) {
+export async function getGameService(type: GameType): Promise<GameFrontService> {
     const loadedService = gameServices.get(type.type)
     if (loadedService) {
         return loadedService
     }
+    const pending = pendingServices.get(type.type)
+    if (pending) {
+        return pending
+    }
+    const loading = loadGameService(type).finally(() => {
+        pendingServices.delete(type.type)
+    })
+    pendingServices.set(type.type, loading)
+    return loading
+}
+
+async function loadGameService(type: GameType): Promise<GameFrontService> {
     const lowerType = type.type.toLocaleLowerCase()
     const mf = createInstance({
         name: 'host-back-app',
@@ -46,4 +59,3 @@ export async function getGameService(type: GameType) {
     gameServices.set(type.type, service)
     return service
 }
-
